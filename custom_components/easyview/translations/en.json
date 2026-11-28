@@ -31,7 +31,8 @@
     "error": {
       "auth": "Invalid username or password.",
       "connection": "Unable to connect to the EasyView server.",
-      "unknown": "An unexpected error occurred."
+      "unknown": "An unexpected error occurred.",
+      "invalid_thresholds": "The low threshold must be below the high threshold."
     },
     "abort": {
       "already_configured": "This account is already configured.",
@@ -48,11 +49,16 @@
           "low_threshold": "Low glucose threshold"
         }
       }
+    },
+    "error": {
+      "invalid_thresholds": "The low threshold must be below the high threshold."
     }
   },
   "entity": {
     "sensor": {
-      "glucose": { "name": "Glucose" },
+      "glucose": {
+        "name": "Glucose"
+      },
       "trend": {
         "name": "Glucose Trend",
         "state": {
@@ -73,12 +79,20 @@
           "needs_calibration": "Needs calibration"
         }
       },
-      "battery": { "name": "Battery" },
-      "delay": { "name": "Minutes since update" }
+      "battery": {
+        "name": "Battery"
+      },
+      "delay": {
+        "name": "Minutes since update"
+      }
     },
     "binary_sensor": {
-      "is_high": { "name": "Is High" },
-      "is_low": { "name": "Is Low" }
+      "is_high": {
+        "name": "Is High"
+      },
+      "is_low": {
+        "name": "Is Low"
+      }
     }
   }
 }

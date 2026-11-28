@@ -40,54 +40,62 @@ class EasyViewApiClient:
         )
         if response.get("res") == "ERR":
             raise EasyViewApiAuthenticationError(
-                f"Login failed: {response.get('msg', 'unknown error')}"
+                "EasyView login rejected"
             )
         self._logged_in = True
-        _LOGGER.debug("Logged in to EasyView as %s", self._username)
+        _LOGGER.debug("Logged in to EasyView")
 
-    async def async_get_data(self) -> dict[str, Any]:
+    async def async_get_data(self) -> list[dict[str, Any]]:
         """Fetch current sensor status from EasyView."""
         if not self._logged_in:
             await self.async_login()
 
-        response = await _api_wrapper(
-            self._session,
-            method="get",
-            url=f"{BASE_URL}/{STATUS_ENDPOINT}",
-        )
-
-        if response.get("res") == "ERR":
-            if "login" in str(response.get("msg", "")).lower():
-                _LOGGER.warning("Session expired, re-authenticating")
-                self._logged_in = False
-                await self.async_login()
+        for attempt in range(2):
+            try:
                 response = await _api_wrapper(
-                    self._session,
-                    method="get",
-                    url=f"{BASE_URL}/{STATUS_ENDPOINT}",
+                    self._session, method="get", url=f"{BASE_URL}/{STATUS_ENDPOINT}"
                 )
-            else:
-                raise EasyViewApiError(f"API error: {response.get('msg', 'unknown')}")
+            except EasyViewApiAuthenticationError:
+                self._logged_in = False
+                if attempt:
+                    raise
+                await self.async_login()
+                continue
+            if response.get("res") != "ERR":
+                break
+            if "login" not in str(response.get("msg", "")).lower():
+                raise EasyViewApiError("EasyView rejected the status request")
+            self._logged_in = False
+            if attempt:
+                raise EasyViewApiAuthenticationError("Session rejected after login")
+            await self.async_login()
 
-        monitor_list = response.get("monitorlist", [])
-        if not monitor_list:
+        monitor_list = response.get("monitorlist")
+        if not isinstance(monitor_list, list) or not monitor_list:
             raise EasyViewApiError("No monitored users found in EasyView account")
 
         results = []
+        seen = set()
         for entry in monitor_list:
+            if not isinstance(entry, dict):
+                raise EasyViewApiError("Invalid monitored user response")
+            username = entry.get("username")
+            if not isinstance(username, str) or not username.strip():
+                raise EasyViewApiError("Missing monitored user identifier")
+            if username in seen:
+                raise EasyViewApiError("Duplicate monitored user identifier")
+            seen.add(username)
             sensor_status = entry.get("sensor_status")
             if sensor_status is None:
-                _LOGGER.warning("No active sensor for user %s", entry.get("username"))
                 continue
+            if not isinstance(sensor_status, dict):
+                raise EasyViewApiError("Invalid sensor status response")
+            extra = entry.get("data")
+            alias = extra.get("follow_alias") if isinstance(extra, dict) else None
             results.append(
                 {
-                    "username": entry.get("username", "Unknown"),
-                    "patient_name": (
-                        entry.get("alias")
-                        or entry.get("real_name")
-                        or entry.get("data", {}).get("follow_alias")
-                        or entry.get("username", "Unknown")
-                    ),
+                    "username": username,
+                    "patient_name": entry.get("alias") or entry.get("real_name") or alias or username,
                     "sensor_status": sensor_status,
                 }
             )
@@ -108,29 +116,24 @@ async def _api_wrapper(
     """Perform an HTTP request with timeout and error handling."""
     try:
         async with asyncio.timeout(API_TIME_OUT_SECONDS):
-            if method == "post":
-                response = await session.post(url, data=data, headers=headers)
-            else:
-                response = await session.get(url, params=data, headers=headers)
-    except asyncio.TimeoutError as exc:
-        raise EasyViewApiCommunicationError("Timeout error fetching information") from exc
-    except (aiohttp.ClientError, socket.gaierror) as exc:
+            request = (
+                session.post(url, data=data, headers=headers)
+                if method == "post"
+                else session.get(url, params=data, headers=headers)
+            )
+            async with request as response:
+                _LOGGER.debug("HTTP %s status %s", method.upper(), response.status)
+                if response.status in (401, 403):
+                    raise EasyViewApiAuthenticationError("EasyView authentication rejected")
+                response.raise_for_status()
+                payload = await response.json(content_type=None)
+                if not isinstance(payload, dict):
+                    raise EasyViewApiError("Invalid API response")
+                return payload
+    except (TimeoutError, aiohttp.ClientError, socket.gaierror) as exc:
         raise EasyViewApiCommunicationError("Error fetching information") from exc
-    except Exception as exc:
-        raise EasyViewApiError("Unexpected error") from exc
-
-    _LOGGER.debug("HTTP %s %s → %s", method.upper(), url, response.status)
-
-    if response.status in (401, 403):
-        raise EasyViewApiAuthenticationError("Invalid credentials")
-
-    try:
-        response.raise_for_status()
-        return await response.json(content_type=None)
-    except (aiohttp.ClientError, socket.gaierror) as exc:
-        raise EasyViewApiCommunicationError("Error reading response") from exc
-    except Exception as exc:
-        raise EasyViewApiError("Unexpected error parsing response") from exc
+    except (ValueError, UnicodeError) as exc:
+        raise EasyViewApiError("Invalid API response") from exc
 
 
 class EasyViewApiError(Exception):

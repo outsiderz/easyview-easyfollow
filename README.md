@@ -1,5 +1,7 @@
 # Medtrum EasyView — Home Assistant Integration
 
+> **Important:** This integration polls the cloud approximately once per minute. Data may be delayed or unavailable. Use it for supplementary display only, not for medical decisions or as a replacement for the manufacturer's app or alarms. Check the last update time. Newly followed users may require reloading the integration.
+
 🇬🇧 English | 🇮🇹 [Italiano](README_IT.md) | 🇷🇺 [Русский](README_RU.md)
 ---
 
@@ -109,8 +111,6 @@ For each monitored user, the following are created:
 | Sensor Status | Normal / Warming up / Needs calibration | — |
 | Battery | Sensor battery percentage | % |
 | Minutes since update | Minutes since the last sensor reading | min |
-| Calibration due | Measurements remaining until the next calibration | — |
-| Sensor lifetime | Total sensor runtime | min |
 | Is High | On / Off (configurable threshold) | — |
 | Is Low | On / Off (configurable threshold) | — |
 
@@ -183,7 +183,6 @@ This integration was originally based on the [dmsmartech/easyview](https://githu
 - 🩸 Rewritten API client for Medtrum EasyView Follow accounts
 - 🌍 Full localization (English, Russian, Italian)
 - 🎛️ Two-step config flow with unit-aware thresholds (mg/dL / mmol/L)
-- 📊 Added new sensors (calibration due, sensor lifetime)
 - 🎨 Local brand icons for Home Assistant 2026.3+
 - 🔧 Fixed critical bugs (config_entry, session leaks, dt_util)
 

@@ -10,7 +10,7 @@ from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_UNIT_OF_MEASUREMENT, CONF_USERNAME
 from homeassistant.helpers import selector
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .api import (
     EasyViewApiAuthenticationError,
@@ -89,6 +89,7 @@ class EasyViewFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 LOGGER.exception(exc)
                 errors["base"] = "unknown"
             else:
+                self._async_abort_entries_match({CONF_USERNAME: user_input[CONF_USERNAME]})
                 self._user_input = user_input
                 self._unit = user_input[CONF_UNIT_OF_MEASUREMENT]
                 return await self.async_step_thresholds()
@@ -109,7 +110,10 @@ class EasyViewFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_thresholds(self, user_input: dict | None = None):
         """Step 2: alert thresholds in the selected unit."""
-        if user_input is not None:
+        errors = {}
+        if user_input is not None and _to_mg_dl(user_input[CONF_LOW_THRESHOLD], self._unit) >= _to_mg_dl(user_input[CONF_HIGH_THRESHOLD], self._unit):
+            errors["base"] = "invalid_thresholds"
+        elif user_input is not None:
             options = {
                 CONF_HIGH_THRESHOLD: _to_mg_dl(user_input[CONF_HIGH_THRESHOLD], self._unit),
                 CONF_LOW_THRESHOLD: _to_mg_dl(user_input[CONF_LOW_THRESHOLD], self._unit),
@@ -152,6 +156,7 @@ class EasyViewFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 ),
             }),
             description_placeholders={"unit": self._unit},
+            errors=errors,
         )
 
     async def async_step_reauth(self, user_input: dict | None = None):
@@ -180,11 +185,9 @@ class EasyViewFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 LOGGER.exception(exc)
                 errors["base"] = "unknown"
             else:
-                self.hass.config_entries.async_update_entry(
-                    reauth_entry, data={**reauth_entry.data, **user_input}
+                return self.async_update_reload_and_abort(
+                    reauth_entry, data_updates=user_input
                 )
-                await self.hass.config_entries.async_reload(reauth_entry.entry_id)
-                return self.async_abort(reason="reauth_successful")
 
         return self.async_show_form(
             step_id="reauth_confirm",
@@ -206,30 +209,30 @@ class EasyViewFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     def async_get_options_flow(config_entry: ConfigEntry):
         """Return the options flow handler."""
-        return EasyViewOptionsFlowHandler(config_entry)
+        return EasyViewOptionsFlowHandler()
 
     async def _test_credentials(self, username: str, password: str) -> None:
         """Validate credentials by attempting login."""
-        client = EasyViewApiClient(
-            username=username,
-            password=password,
-            session=async_get_clientsession(self.hass),
-        )
-        await client.async_login()
+        session = async_create_clientsession(self.hass, auto_cleanup=False)
+        try:
+            client = EasyViewApiClient(username=username, password=password, session=session)
+            await client.async_login()
+        finally:
+            session.detach()
 
 
-class EasyViewOptionsFlowHandler(config_entries.OptionsFlow):
+class EasyViewOptionsFlowHandler(config_entries.OptionsFlowWithReload):
     """Options flow to configure glucose alert thresholds."""
-
-    def __init__(self, config_entry: ConfigEntry) -> None:
-        self.config_entry = config_entry
 
     async def async_step_init(self, user_input: dict | None = None):
         """Show the options form with thresholds in the configured unit."""
         unit = self.config_entry.data.get(CONF_UNIT_OF_MEASUREMENT, MG_DL)
         limits = THRESHOLD_LIMITS[unit]
 
-        if user_input is not None:
+        errors = {}
+        if user_input is not None and _to_mg_dl(user_input[CONF_LOW_THRESHOLD], unit) >= _to_mg_dl(user_input[CONF_HIGH_THRESHOLD], unit):
+            errors["base"] = "invalid_thresholds"
+        elif user_input is not None:
             return self.async_create_entry(title="", data={
                 CONF_HIGH_THRESHOLD: _to_mg_dl(user_input[CONF_HIGH_THRESHOLD], unit),
                 CONF_LOW_THRESHOLD: _to_mg_dl(user_input[CONF_LOW_THRESHOLD], unit),
@@ -268,4 +271,5 @@ class EasyViewOptionsFlowHandler(config_entries.OptionsFlow):
                 ),
             }),
             description_placeholders={"unit": unit},
+            errors=errors,
         )

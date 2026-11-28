@@ -1,5 +1,7 @@
 # Medtrum EasyView — Integrazione per Home Assistant
 
+> **Importante:** l'integrazione interroga il cloud circa una volta al minuto. I dati possono essere in ritardo o non disponibili. Usarla solo come visualizzazione supplementare, non per decisioni mediche o in sostituzione dell'app o degli allarmi del produttore. Verificare l'ora dell'ultimo aggiornamento. I nuovi utenti seguiti potrebbero richiedere il ricaricamento dell'integrazione.
+
 🇬🇧 [English](README.md) | 🇮🇹 Italiano | 🇷🇺 [Русский](README_RU.md)
 ---
 
@@ -109,8 +111,6 @@ Per ogni utente monitorato vengono creati:
 | Stato sensore | Normale / Riscaldamento / Necessita calibrazione | — |
 | Batteria | Percentuale batteria sensore | % |
 | Minuti dall'ultimo aggiornamento | Minuti dall'ultima lettura | min |
-| Calibrazione tra | Misurazioni rimanenti alla prossima calibrazione | — |
-| Durata sensore | Tempo di funzionamento totale del sensore | min |
 | Alto | On / Off (soglia configurabile) | — |
 | Basso | On / Off (soglia configurabile) | — |
 
@@ -182,7 +182,6 @@ Questa integrazione era originariamente basata sul progetto [dmsmartech/easyview
 - 🩸 Client API riscritto per gli account Medtrum EasyView Follow
 - 🌍 Localizzazione completa (inglese, russo, italiano)
 - 🎛️ Configurazione in due passaggi con soglie nelle unità scelte
-- 📊 Nuovi sensori aggiunti (calibrazione, durata sensore)
 - 🎨 Icone brand locali per Home Assistant 2026.3+
 - 🔧 Correzioni di bug critici
 
