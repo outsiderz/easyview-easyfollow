@@ -25,6 +25,7 @@ from .const import (
 )
 from .coordinator import EasyViewDataUpdateCoordinator
 from .device import EasyViewDevice
+from .reading import finite_number, glucose_value, reading_time
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -62,7 +63,6 @@ class EasyViewSensor(EasyViewDevice, SensorEntity):
         uom: str | None,
     ) -> None:
         super().__init__(coordinator, index)
-        self.index = index
         self.key = key
         self._attr_translation_key = key
         self._attr_native_unit_of_measurement = uom
@@ -77,39 +77,37 @@ class EasyViewSensor(EasyViewDevice, SensorEntity):
             self._attr_device_class = SensorDeviceClass.ENUM
             self._attr_options = SENSOR_STATUS_OPTIONS
 
-    def _sensor(self) -> dict:
-        return self.coordinator.data[self.index]["sensor_status"]
-
     @property
     def native_value(self):
         """Return the current sensor value."""
         s = self._sensor()
 
         if self.key == "glucose":
-            glucose_mmol = s.get("glucose", 0)
+            glucose_mmol = glucose_value(s)
+            if glucose_mmol is None:
+                return None
             if self._attr_native_unit_of_measurement == MMOL_L:
-                return round(float(glucose_mmol), 1)
+                return round(glucose_mmol, 1)
             return round(glucose_mmol * MMOL_L_TO_MG_DL)
 
         if self.key == "trend":
-            rate = s.get("glucoseRate", 0)
-            return GLUCOSE_TREND_KEY.get(rate, "stable")
+            rate = finite_number(s.get("glucoseRate"))
+            return GLUCOSE_TREND_KEY.get(rate)
 
         if self.key == "status":
-            status_code = s.get("status")
+            status_code = finite_number(s.get("status"))
             return SENSOR_STATUS_KEY.get(status_code)
 
         if self.key == "battery":
-            value = s.get("batteryPercent")
-            if value is not None:
-                return round(float(value) * 100)
+            value = finite_number(s.get("batteryPercent"))
+            if value is not None and 0 <= value <= 1:
+                return round(value * 100)
 
         if self.key == "delay":
-            update_time = s.get("updateTime")
-            if update_time:
-                last_update = dt_util.utc_from_timestamp(update_time)
+            last_update = reading_time(s.get("updateTime"))
+            if last_update is not None:
                 delta = dt_util.utcnow() - last_update
-                return int(delta.total_seconds() / 60)
+                return max(0, int(delta.total_seconds() / 60))
 
         return None
 
@@ -117,7 +115,7 @@ class EasyViewSensor(EasyViewDevice, SensorEntity):
     def icon(self):
         """Return the appropriate trend icon for glucose sensors."""
         if self.key in ("glucose", "trend"):
-            rate = self._sensor().get("glucoseRate", 0)
+            rate = finite_number(self._sensor().get("glucoseRate"))
             return GLUCOSE_TREND_ICON.get(rate, GLUCOSE_VALUE_ICON)
         if self.key == "battery":
             return "mdi:battery"
@@ -131,11 +129,11 @@ class EasyViewSensor(EasyViewDevice, SensorEntity):
         if self.key != "glucose":
             return {}
         s = self._sensor()
-        update_time = s.get("updateTime")
+        update_time = reading_time(s.get("updateTime"))
         return {
             "sensor_id": s.get("sensorId"),
             "serial": s.get("serial"),
             "sequence": s.get("sequence"),
             "device_type": s.get("deviceType"),
-            "last_update": dt_util.utc_from_timestamp(update_time).isoformat() if update_time else None,
+            "last_update": update_time.isoformat() if update_time else None,
         }

@@ -19,6 +19,7 @@ from .const import (
 )
 from .coordinator import EasyViewDataUpdateCoordinator
 from .device import EasyViewDevice
+from .reading import glucose_value
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -52,22 +53,23 @@ class EasyViewBinarySensor(EasyViewDevice, BinarySensorEntity):
         config_entry: ConfigEntry,
     ) -> None:
         super().__init__(coordinator, index)
-        self.index = index
         self.key = key
         self._attr_translation_key = key
         self._config_entry = config_entry
         self._attr_unique_id = f"{coordinator.data[index]['username']}_{key}"
 
-    def _glucose_mg_dl(self) -> float:
-        s = self.coordinator.data[self.index]["sensor_status"]
-        return s.get("glucose", 0) * MMOL_L_TO_MG_DL
+    def _glucose_mg_dl(self) -> float | None:
+        glucose = glucose_value(self._sensor())
+        return glucose * MMOL_L_TO_MG_DL if glucose is not None else None
 
     def _threshold(self, key: str, default: int) -> int:
         return self._config_entry.options.get(key, default)
 
     @property
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         glucose = self._glucose_mg_dl()
+        if glucose is None:
+            return None
         if self.key == "is_high":
             return glucose > self._threshold(CONF_HIGH_THRESHOLD, DEFAULT_HIGH_MG_DL)
         if self.key == "is_low":

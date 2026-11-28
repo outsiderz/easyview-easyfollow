@@ -31,7 +31,8 @@
     "error": {
       "auth": "Email o password non validi.",
       "connection": "Impossibile connettersi al server EasyView.",
-      "unknown": "Si è verificato un errore imprevisto."
+      "unknown": "Si è verificato un errore imprevisto.",
+      "invalid_thresholds": "La soglia bassa deve essere inferiore alla soglia alta."
     },
     "abort": {
       "already_configured": "Questo account è già configurato.",
@@ -48,11 +49,16 @@
           "low_threshold": "Soglia glicemia bassa"
         }
       }
+    },
+    "error": {
+      "invalid_thresholds": "La soglia bassa deve essere inferiore alla soglia alta."
     }
   },
   "entity": {
     "sensor": {
-      "glucose": { "name": "Glicemia" },
+      "glucose": {
+        "name": "Glicemia"
+      },
       "trend": {
         "name": "Tendenza glicemia",
         "state": {
@@ -73,12 +79,20 @@
           "needs_calibration": "Necessita calibrazione"
         }
       },
-      "battery": { "name": "Batteria" },
-      "delay": { "name": "Minuti dall'ultimo aggiornamento" }
+      "battery": {
+        "name": "Batteria"
+      },
+      "delay": {
+        "name": "Minuti dall'ultimo aggiornamento"
+      }
     },
     "binary_sensor": {
-      "is_high": { "name": "Alto" },
-      "is_low": { "name": "Basso" }
+      "is_high": {
+        "name": "Alto"
+      },
+      "is_low": {
+        "name": "Basso"
+      }
     }
   }
 }
