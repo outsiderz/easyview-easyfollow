@@ -9,7 +9,7 @@
 
 Если интеграция оказалась полезной, вы можете поддержать её развитие:
 
-[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko)
+[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate)
 
 Каждый донат помогает развивать интеграцию быстрее: новые функции, исправления, поддержка инсулиновой помпы (в планах).
 
@@ -182,7 +182,7 @@ glucose_value: sensor.patient_glucose
 
 Если интеграция оказалась полезной, вы можете поддержать её развитие:
 
-[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko)
+[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate)
 
 Каждый донат помогает развивать интеграцию быстрее: новые функции, исправления, поддержка инсулиновой помпы (в планах).
 
