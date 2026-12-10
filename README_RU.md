@@ -9,7 +9,7 @@
 
 Если интеграция оказалась полезной, вы можете поддержать её развитие:
 
-[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate)
+[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate) [![DonationAlerts](https://img.shields.io/badge/DonationAlerts-%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-FF9B05?style=for-the-badge)](https://www.donationalerts.com/r/outsiderz)
 
 Каждый донат помогает развивать интеграцию быстрее: новые функции, исправления, поддержка инсулиновой помпы (в планах).
 
@@ -182,7 +182,7 @@ glucose_value: sensor.patient_glucose
 
 Если интеграция оказалась полезной, вы можете поддержать её развитие:
 
-[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate)
+[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate) [![DonationAlerts](https://img.shields.io/badge/DonationAlerts-%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-FF9B05?style=for-the-badge)](https://www.donationalerts.com/r/outsiderz)
 
 Каждый донат помогает развивать интеграцию быстрее: новые функции, исправления, поддержка инсулиновой помпы (в планах).
 

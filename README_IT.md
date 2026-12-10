@@ -9,7 +9,7 @@
 
 Se trovi utile questa integrazione, puoi supportarne lo sviluppo:
 
-[![Boosty](https://img.shields.io/badge/Boosty-Supporta-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate)
+[![Boosty](https://img.shields.io/badge/Boosty-Supporta-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate) [![DonationAlerts](https://img.shields.io/badge/DonationAlerts-Supporta-FF9B05?style=for-the-badge)](https://www.donationalerts.com/r/outsiderz)
 
 Ogni donazione aiuta a sviluppare l'integrazione più velocemente: nuove funzionalità, correzioni di bug e supporto per le pompe di insulina (in programma).
 
@@ -182,7 +182,7 @@ I nomi dei sensori **e i valori di stato** (tendenza, stato) vengono tradotti au
 
 Se trovi utile questa integrazione, puoi supportarne lo sviluppo:
 
-[![Boosty](https://img.shields.io/badge/Boosty-Supporta-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate)
+[![Boosty](https://img.shields.io/badge/Boosty-Supporta-F15F2C?style=for-the-badge&logo=boosty&logoColor=white)](https://boosty.to/alex_khmelenko/donate) [![DonationAlerts](https://img.shields.io/badge/DonationAlerts-Supporta-FF9B05?style=for-the-badge)](https://www.donationalerts.com/r/outsiderz)
 
 Ogni donazione aiuta a sviluppare l'integrazione più velocemente: nuove funzionalità, correzioni di bug e supporto per le pompe di insulina (in programma).
 
